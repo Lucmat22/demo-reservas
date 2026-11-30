@@ -24,7 +24,7 @@
 </head>
 <body class="bg-slate-50 text-slate-800">
 
-<!-- ========== HEADER ========== -->
+
 <header class="sticky top-0 z-40 bg-white/90 backdrop-blur border-b">
   <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
     <div class="flex items-center gap-3">
@@ -38,7 +38,7 @@
   </div>
 </header>
 
-<!-- ========== HERO ========== -->
+
 <section class="text-white" style="background:linear-gradient(135deg,var(--brand),var(--brand-dark))">
   <div class="max-w-6xl mx-auto px-4 py-14 text-center">
     <h1 id="eventTitle" class="text-3xl sm:text-4xl md:text-5xl font-extrabold mb-3">Gran Noche en Vivo</h1>
@@ -52,7 +52,7 @@
   </div>
 </section>
 
-<!-- ========== MAPA ========== -->
+
 <section id="mapa" class="max-w-6xl mx-auto px-4 py-12">
   <h2 class="text-2xl font-bold text-center mb-2">Elige tu asiento</h2>
   <p class="text-center text-slate-500 mb-6">Toca un asiento <span class="text-emerald-600 font-semibold">verde</span> para reservarlo.</p>
@@ -69,7 +69,7 @@
     <div id="seatMap" class="flex justify-center"></div>
   </div>
 
-  <!-- Barra de selección + formulario -->
+
   <div id="checkout" class="mt-8 bg-white rounded-2xl shadow-md p-6 hidden fade-in">
     <h3 class="font-bold text-lg mb-1">Completar reserva <span id="selSeat" class="text-[var(--brand)]"></span></h3>
     <p class="text-sm text-slate-500 mb-4">Total: <b id="selTotal"></b>. El asiento queda <b>pendiente</b> hasta que confirmemos tu pago.</p>
@@ -83,7 +83,7 @@
   </div>
 </section>
 
-<!-- ========== PAGO / COMPROBANTE ========== -->
+
 <section id="pago" class="max-w-3xl mx-auto px-4 pb-16 hidden">
   <div class="bg-white rounded-2xl shadow-md overflow-hidden fade-in">
     <div class="bg-emerald-600 text-white text-center py-5 px-4">
@@ -105,7 +105,7 @@
   </div>
 </section>
 
-<!-- ========== INFO NEGOCIO ========== -->
+
 <section class="bg-white border-t">
   <div class="max-w-6xl mx-auto px-4 py-12 grid sm:grid-cols-3 gap-6 text-center">
     <div><p class="text-3xl mb-2">🎫</p><h3 class="font-bold mb-1">Reserva en 1 minuto</h3><p class="text-sm text-slate-500">Elige tu asiento y confirma con tu comprobante.</p></div>
@@ -115,7 +115,7 @@
   <p class="text-center text-xs text-slate-400 pb-8">Demo desarrollada por Lucmatek · Todos los datos son de prueba</p>
 </section>
 
-<!-- ========== MODAL ADMIN ========== -->
+
 <div id="adminModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4">
   <div class="bg-white rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-auto fade-in">
     <div class="sticky top-0 bg-white border-b px-5 py-4 flex items-center justify-between">
@@ -148,7 +148,7 @@
 </div>
 
 <script>
-/* ================= CONFIGURACIÓN DEL CLIENTE (punto 17) ================= */
+
 const CONFIG = {
   brandName: "Evento Demo",
   brandLetter: "E",
@@ -160,7 +160,7 @@ const CONFIG = {
   eventPlace: "Teatro Principal, Quito",
   seatPrice: 15,
   rows: 6, cols: 10,
-  whatsappBusiness: "593990000000",        // número del negocio
+  whatsappBusiness: "593990000000",
   adminPassword: "admin123",
   bank: {
     banco: "Banco Pichincha",
@@ -172,12 +172,12 @@ const CONFIG = {
 };
 const LS_KEY = "demo_reservas_v1";
 
-/* ================= "BASE DE DATOS" (localStorage) ================= */
+
 function loadDB(){ try{ return JSON.parse(localStorage.getItem(LS_KEY)) || {} }catch{ return {} } }
 function saveDB(db){ localStorage.setItem(LS_KEY, JSON.stringify(db)); renderAll(); }
 function seatId(r,c){ return String.fromCharCode(65+r)+"-"+c; }
 
-/* ================= UI: identidad (punto 2) ================= */
+
 document.documentElement.style.setProperty("--brand", CONFIG.brandColor);
 document.documentElement.style.setProperty("--brand-dark", CONFIG.brandDark);
 brandLogo.textContent = CONFIG.brandLetter; brandName.textContent = CONFIG.brandName;
@@ -188,7 +188,7 @@ document.title = CONFIG.brandName + " — Reserva tu Asiento";
 
 let selectedSeat = null;
 
-/* ================= MAPA DE ASIENTOS (puntos 5,6,7) ================= */
+
 function renderMap(){
   const db = loadDB();
   let w=Math.min(640, seatMap.parentElement.clientWidth-32);
@@ -221,7 +221,7 @@ function pickSeat(id){
   renderMap();
 }
 
-/* ================= RESERVA (puntos 8,9,10) ================= */
+
 function crearReserva(){
   const n=fNombre.value.trim(), a=fApellido.value.trim(), t=fTelefono.value.trim();
   formError.classList.add("hidden");
@@ -229,7 +229,7 @@ function crearReserva(){
   if(!n||!a||!t){ return fail("Completa nombre, apellido y teléfono."); }
   if(t.replace(/\D/g,"").length<7){ return fail("Ingresa un teléfono válido."); }
   const db=loadDB();
-  if(db[selectedSeat]){ return fail("Lo sentimos, este asiento acaba de ser tomado. Elige otro."); } // anti doble reserva
+  if(db[selectedSeat]){ return fail("Lo sentimos, este asiento acaba de ser tomado. Elige otro."); }
   db[selectedSeat]={nombre:n,apellido:a,telefono:t,estado:"pendiente",fecha:new Date().toISOString()};
   saveDB(db);
   mostrarPago(selectedSeat,n,a,t);
@@ -249,7 +249,7 @@ function mostrarPago(seat,n,a,t){
 }
 function nuevaReserva(){ pago.classList.add("hidden"); document.getElementById("mapa").scrollIntoView({behavior:"smooth"}); }
 
-/* ================= ADMIN (puntos 11,12,13) ================= */
+
 function openAdmin(){ adminModal.classList.remove("hidden"); adminModal.classList.add("flex"); adminPanel.classList.add("hidden"); adminLogin.classList.remove("hidden"); adminPass.value=""; }
 function closeAdmin(){ adminModal.classList.add("hidden"); adminModal.classList.remove("flex"); }
 function loginAdmin(){
