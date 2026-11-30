@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evento Demo — Reserva tu Asiento</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --brand:#7c3aed; --brand-dark:#5b21b6; --accent:#f59e0b;
+  }
+  body{font-family:'Inter',system-ui,sans-serif}
+  .seat{cursor:pointer;transition:transform .12s ease, box-shadow .12s ease}
+  .seat:hover{transform:scale(1.12)}
+  .seat-disponible{fill:#10b981}
+  .seat-pendiente{fill:#f59e0b}
+  .seat-reservado{fill:#ef4444;cursor:not-allowed}
+  .seat-seleccionado{fill:#3b82f6;stroke:#1d4ed8;stroke-width:2.5}
+  .fade-in{animation:fadeIn .25s ease}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+<!-- ========== HEADER ========== -->
+<header class="sticky top-0 z-40 bg-white/90 backdrop-blur border-b">
+  <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <div id="brandLogo" class="w-10 h-10 rounded-xl flex items-center justify-center text-white font-extrabold text-lg" style="background:var(--brand)">E</div>
+      <div>
+        <p id="brandName" class="font-bold leading-tight">Evento Demo</p>
+        <p class="text-xs text-slate-500">Reservas en línea · Demo</p>
+      </div>
+    </div>
+    <button onclick="openAdmin()" class="text-sm px-3 py-1.5 rounded-lg border hover:bg-slate-100">🔒 Admin</button>
+  </div>
+</header>
+
+<!-- ========== HERO ========== -->
+<section class="text-white" style="background:linear-gradient(135deg,var(--brand),var(--brand-dark))">
+  <div class="max-w-6xl mx-auto px-4 py-14 text-center">
+    <h1 id="eventTitle" class="text-3xl sm:text-4xl md:text-5xl font-extrabold mb-3">Gran Noche en Vivo</h1>
+    <p id="eventDesc" class="text-white/90 max-w-2xl mx-auto mb-6">Asegura tu lugar en segundos: elige tu asiento, envía tu comprobante por WhatsApp y recibe la confirmación.</p>
+    <div class="flex flex-wrap justify-center gap-3 text-sm">
+      <span class="bg-white/15 rounded-full px-4 py-1.5">📅 <span id="eventDate">Sábado 15 de noviembre, 20:00</span></span>
+      <span class="bg-white/15 rounded-full px-4 py-1.5">📍 <span id="eventPlace">Teatro Principal, Quito</span></span>
+      <span class="bg-white/15 rounded-full px-4 py-1.5">💵 <span id="eventPrice">$15 por asiento</span></span>
+    </div>
+    <a href="#mapa" class="inline-block mt-8 bg-white text-[var(--brand-dark)] font-bold px-8 py-3 rounded-full shadow-lg hover:scale-105 transition">Reservar mi asiento</a>
+  </div>
+</section>
+
+<!-- ========== MAPA ========== -->
+<section id="mapa" class="max-w-6xl mx-auto px-4 py-12">
+  <h2 class="text-2xl font-bold text-center mb-2">Elige tu asiento</h2>
+  <p class="text-center text-slate-500 mb-6">Toca un asiento <span class="text-emerald-600 font-semibold">verde</span> para reservarlo.</p>
+
+  <div class="flex justify-center gap-4 mb-5 text-xs sm:text-sm flex-wrap">
+    <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-sm bg-emerald-500 inline-block"></span>Disponible</span>
+    <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-sm bg-amber-500 inline-block"></span>Pendiente</span>
+    <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-sm bg-red-500 inline-block"></span>Reservado</span>
+    <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-sm bg-blue-500 inline-block"></span>Tu selección</span>
+  </div>
+
+  <div class="bg-white rounded-2xl shadow-md p-4 sm:p-8">
+    <div class="text-center text-xs tracking-widest text-slate-400 border-2 border-dashed rounded-lg py-2 mb-6">— ESCENARIO —</div>
+    <div id="seatMap" class="flex justify-center"></div>
+  </div>
+
+  <!-- Barra de selección + formulario -->
+  <div id="checkout" class="mt-8 bg-white rounded-2xl shadow-md p-6 hidden fade-in">
+    <h3 class="font-bold text-lg mb-1">Completar reserva <span id="selSeat" class="text-[var(--brand)]"></span></h3>
+    <p class="text-sm text-slate-500 mb-4">Total: <b id="selTotal"></b>. El asiento queda <b>pendiente</b> hasta que confirmemos tu pago.</p>
+    <div class="grid sm:grid-cols-3 gap-3">
+      <input id="fNombre" placeholder="Nombre" class="border rounded-lg px-3 py-2.5 w-full">
+      <input id="fApellido" placeholder="Apellido" class="border rounded-lg px-3 py-2.5 w-full">
+      <input id="fTelefono" placeholder="Teléfono / WhatsApp" class="border rounded-lg px-3 py-2.5 w-full" inputmode="tel">
+    </div>
+    <p id="formError" class="text-red-600 text-sm mt-2 hidden"></p>
+    <button onclick="crearReserva()" class="mt-4 w-full sm:w-auto bg-[var(--brand)] hover:bg-[var(--brand-dark)] text-white font-bold px-8 py-3 rounded-xl transition">Reservar asiento</button>
+  </div>
+</section>
+
+<!-- ========== PAGO / COMPROBANTE ========== -->
+<section id="pago" class="max-w-3xl mx-auto px-4 pb-16 hidden">
+  <div class="bg-white rounded-2xl shadow-md overflow-hidden fade-in">
+    <div class="bg-emerald-600 text-white text-center py-5 px-4">
+      <p class="text-3xl mb-1">✅</p>
+      <h3 class="font-bold text-xl">¡Reserva registrada!</h3>
+      <p class="text-emerald-100 text-sm" id="reservaResumen"></p>
+    </div>
+    <div class="p-6">
+      <h4 class="font-bold mb-2">1. Realiza la transferencia bancaria</h4>
+      <div class="bg-slate-50 border rounded-xl p-4 text-sm space-y-1 mb-5" id="bankInfo"></div>
+      <h4 class="font-bold mb-2">2. Envía tu comprobante por WhatsApp</h4>
+      <p class="text-sm text-slate-500 mb-4">El mensaje ya incluye los datos de tu reserva. Solo adjunta la foto/captura del comprobante.</p>
+      <a id="waLink" target="_blank" class="flex items-center justify-center gap-2 bg-[#25d366] hover:bg-[#1ebe5d] text-white font-bold py-3.5 rounded-xl transition">
+        <svg viewBox="0 0 24 24" class="w-5 h-5 fill-current"><path d="M17.5 14.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.5 0 1.47 1.07 2.9 1.22 3.1.15.2 2.1 3.2 5.1 4.49.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35M12.05 21.79h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.85 9.85 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.9-9.88a9.83 9.83 0 0 1 9.88 9.89c0 5.45-4.44 9.88-9.89 9.88m8.41-18.3A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.6 5.94L.05 24l6.3-1.65a11.9 11.9 0 0 0 5.7 1.45h.01c6.55 0 11.89-5.34 11.89-11.89 0-3.18-1.24-6.16-3.48-8.41Z"/></svg>
+        Enviar comprobante por WhatsApp
+      </a>
+      <button onclick="nuevaReserva()" class="w-full mt-3 text-sm text-slate-500 underline">Reservar otro asiento</button>
+    </div>
+  </div>
+</section>
+
+<!-- ========== INFO NEGOCIO ========== -->
+<section class="bg-white border-t">
+  <div class="max-w-6xl mx-auto px-4 py-12 grid sm:grid-cols-3 gap-6 text-center">
+    <div><p class="text-3xl mb-2">🎫</p><h3 class="font-bold mb-1">Reserva en 1 minuto</h3><p class="text-sm text-slate-500">Elige tu asiento y confirma con tu comprobante.</p></div>
+    <div><p class="text-3xl mb-2">🛡️</p><h3 class="font-bold mb-1">Sin doble reserva</h3><p class="text-sm text-slate-500">Cada asiento se bloquea automáticamente al reservarlo.</p></div>
+    <div><p class="text-3xl mb-2">💬</p><h3 class="font-bold mb-1">Atención por WhatsApp</h3><p class="text-sm text-slate-500">Confirmación personalizada directo a tu chat.</p></div>
+  </div>
+  <p class="text-center text-xs text-slate-400 pb-8">Demo desarrollada por Lucmatek · Todos los datos son de prueba</p>
+</section>
+
+<!-- ========== MODAL ADMIN ========== -->
+<div id="adminModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4">
+  <div class="bg-white rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-auto fade-in">
+    <div class="sticky top-0 bg-white border-b px-5 py-4 flex items-center justify-between">
+      <h3 class="font-bold text-lg">Panel administrativo</h3>
+      <button onclick="closeAdmin()" class="text-slate-400 hover:text-slate-700 text-xl">✕</button>
+    </div>
+    <div id="adminLogin" class="p-6 max-w-sm mx-auto">
+      <p class="text-sm text-slate-500 mb-4">Acceso restringido al administrador.</p>
+      <input id="adminPass" type="password" placeholder="Contraseña" class="border rounded-lg px-3 py-2.5 w-full mb-3" onkeydown="if(event.key==='Enter')loginAdmin()">
+      <button onclick="loginAdmin()" class="w-full bg-slate-800 text-white font-bold py-2.5 rounded-lg">Ingresar</button>
+      <p class="text-xs text-slate-400 mt-3 text-center">Demo: la contraseña es <b>admin123</b></p>
+    </div>
+    <div id="adminPanel" class="hidden">
+      <div class="px-5 py-4 grid grid-cols-3 gap-3 text-center">
+        <div class="bg-emerald-50 rounded-xl py-3"><p class="text-2xl font-extrabold text-emerald-600" id="stDisp">0</p><p class="text-xs text-slate-500">Disponibles</p></div>
+        <div class="bg-amber-50 rounded-xl py-3"><p class="text-2xl font-extrabold text-amber-600" id="stPend">0</p><p class="text-xs text-slate-500">Pendientes</p></div>
+        <div class="bg-red-50 rounded-xl py-3"><p class="text-2xl font-extrabold text-red-500" id="stRes">0</p><p class="text-xs text-slate-500">Confirmados</p></div>
+      </div>
+      <div class="px-5 pb-6">
+        <table class="w-full text-sm">
+          <thead><tr class="text-left text-xs text-slate-400 border-b">
+            <th class="py-2">Asiento</th><th>Cliente</th><th>Teléfono</th><th>Estado</th><th>Acciones</th>
+          </tr></thead>
+          <tbody id="adminRows"></tbody>
+        </table>
+        <p id="adminEmpty" class="text-center text-slate-400 text-sm py-6 hidden">Aún no hay reservas.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= CONFIGURACIÓN DEL CLIENTE (punto 17) ================= */
+const CONFIG = {
+  brandName: "Evento Demo",
+  brandLetter: "E",
+  brandColor: "#7c3aed",
+  brandDark: "#5b21b6",
+  eventTitle: "Gran Noche en Vivo",
+  eventDesc: "Asegura tu lugar en segundos: elige tu asiento, envía tu comprobante por WhatsApp y recibe la confirmación.",
+  eventDate: "Sábado 15 de noviembre, 20:00",
+  eventPlace: "Teatro Principal, Quito",
+  seatPrice: 15,
+  rows: 6, cols: 10,
+  whatsappBusiness: "593990000000",        // número del negocio
+  adminPassword: "admin123",
+  bank: {
+    banco: "Banco Pichincha",
+    tipo: "Cuenta Corriente",
+    numero: "2100XXXXXX",
+    titular: "Evento Demo S.A.",
+    ruc: "1792000000001"
+  }
+};
+const LS_KEY = "demo_reservas_v1";
+
+/* ================= "BASE DE DATOS" (localStorage) ================= */
+function loadDB(){ try{ return JSON.parse(localStorage.getItem(LS_KEY)) || {} }catch{ return {} } }
+function saveDB(db){ localStorage.setItem(LS_KEY, JSON.stringify(db)); renderAll(); }
+function seatId(r,c){ return String.fromCharCode(65+r)+"-"+c; }
+
+/* ================= UI: identidad (punto 2) ================= */
+document.documentElement.style.setProperty("--brand", CONFIG.brandColor);
+document.documentElement.style.setProperty("--brand-dark", CONFIG.brandDark);
+brandLogo.textContent = CONFIG.brandLetter; brandName.textContent = CONFIG.brandName;
+eventTitle.textContent = CONFIG.eventTitle; eventDesc.textContent = CONFIG.eventDesc;
+eventDate.textContent = CONFIG.eventDate;  eventPlace.textContent = CONFIG.eventPlace;
+eventPrice.textContent = "$"+CONFIG.seatPrice+" por asiento";
+document.title = CONFIG.brandName + " — Reserva tu Asiento";
+
+let selectedSeat = null;
+
+/* ================= MAPA DE ASIENTOS (puntos 5,6,7) ================= */
+function renderMap(){
+  const db = loadDB();
+  let w=Math.min(640, seatMap.parentElement.clientWidth-32);
+  let sw=Math.min(46,(w-8*(CONFIG.cols-1))/CONFIG.cols);
+  let gap=8, el="";
+  for(let r=0;r<CONFIG.rows;r++){
+    for(let c=1;c<=CONFIG.cols;c++){
+      let id=seatId(r,c), st=db[id]?db[id].estado:"disponible";
+      let cls=st==="disponible"?"seat-disponible":st==="pendiente"?"seat-pendiente":"seat-reservado";
+      if(selectedSeat===id) cls="seat-seleccionado";
+      let x=c*(sw+gap)-sw, y=r*(sw*0.9+gap);
+      el+=`<g class="seat ${st!=="disponible"&&st!==CONFIG._sel?"":""}" onclick="pickSeat('${id}')" transform="translate(${x},${y})">
+            <rect width="${sw}" height="${sw*0.9}" rx="${sw*0.22}" class="seat ${cls}"/>
+            <text x="${sw/2}" y="${sw*0.58}" text-anchor="middle" font-size="${sw*0.34}" fill="#fff" font-weight="700" pointer-events="none">${id}</text>
+          </g>`;
+    }
+  }
+  let H=CONFIG.rows*(sw*0.9+gap);
+  seatMap.innerHTML=`<svg width="100%" viewBox="0 0 ${CONFIG.cols*(sw+gap)} ${H}" style="max-width:640px">${el}</svg>`;
+}
+
+function pickSeat(id){
+  const db=loadDB();
+  if(db[id]){ alert("Este asiento ya está "+db[id].estado+"."); return; }
+  selectedSeat=id;
+  selSeat.textContent="— Asiento "+id;
+  selTotal.textContent="$"+CONFIG.seatPrice;
+  checkout.classList.remove("hidden");
+  checkout.scrollIntoView({behavior:"smooth",block:"center"});
+  renderMap();
+}
+
+/* ================= RESERVA (puntos 8,9,10) ================= */
+function crearReserva(){
+  const n=fNombre.value.trim(), a=fApellido.value.trim(), t=fTelefono.value.trim();
+  formError.classList.add("hidden");
+  if(!selectedSeat){ return fail("Selecciona un asiento primero."); }
+  if(!n||!a||!t){ return fail("Completa nombre, apellido y teléfono."); }
+  if(t.replace(/\D/g,"").length<7){ return fail("Ingresa un teléfono válido."); }
+  const db=loadDB();
+  if(db[selectedSeat]){ return fail("Lo sentimos, este asiento acaba de ser tomado. Elige otro."); } // anti doble reserva
+  db[selectedSeat]={nombre:n,apellido:a,telefono:t,estado:"pendiente",fecha:new Date().toISOString()};
+  saveDB(db);
+  mostrarPago(selectedSeat,n,a,t);
+  function fail(m){ formError.textContent=m; formError.classList.remove("hidden"); }
+}
+
+function mostrarPago(seat,n,a,t){
+  reservaResumen.textContent=`Asiento ${seat} · ${n} ${a} · $${CONFIG.seatPrice}`;
+  bankInfo.innerHTML=Object.entries({Banco:CONFIG.bank.banco,Tipo:CONFIG.bank.tipo,"N° de cuenta":CONFIG.bank.numero,Titular:CONFIG.bank.titular,RUC:CONFIG.bank.ruc,Valor:`$${CONFIG.seatPrice}.00`})
+    .map(([k,v])=>`<div class="flex justify-between gap-4"><span class="text-slate-500">${k}</span><b class="text-right">${v}</b></div>`).join("");
+  const msg=encodeURIComponent(`Hola 👋, acabo de reservar en *${CONFIG.brandName}*:\n\n🎫 Evento: ${CONFIG.eventTitle}\n💺 Asiento: ${seat}\n👤 Nombre: ${n} ${a}\n📱 Teléfono: ${t}\n💵 Valor: $${CONFIG.seatPrice}\n\nAdjunto mi comprobante de transferencia para confirmar. 🙏`);
+  waLink.href=`https://wa.me/${CONFIG.whatsappBusiness}?text=${msg}`;
+  pago.classList.remove("hidden");
+  checkout.classList.add("hidden");
+  fNombre.value=fApellido.value=fTelefono.value=""; selectedSeat=null;
+  pago.scrollIntoView({behavior:"smooth"});
+}
+function nuevaReserva(){ pago.classList.add("hidden"); document.getElementById("mapa").scrollIntoView({behavior:"smooth"}); }
+
+/* ================= ADMIN (puntos 11,12,13) ================= */
+function openAdmin(){ adminModal.classList.remove("hidden"); adminModal.classList.add("flex"); adminPanel.classList.add("hidden"); adminLogin.classList.remove("hidden"); adminPass.value=""; }
+function closeAdmin(){ adminModal.classList.add("hidden"); adminModal.classList.remove("flex"); }
+function loginAdmin(){
+  if(adminPass.value===CONFIG.adminPassword){ adminLogin.classList.add("hidden"); adminPanel.classList.remove("hidden"); renderAdmin(); }
+  else alert("Contraseña incorrecta");
+}
+function renderAdmin(){
+  const db=loadDB(), ids=Object.keys(db).sort();
+  let disp=CONFIG.rows*CONFIG.cols-ids.length, pend=ids.filter(i=>db[i].estado==="pendiente").length, res=ids.filter(i=>db[i].estado==="reservado").length;
+  stDisp.textContent=disp; stPend.textContent=pend; stRes.textContent=res;
+  adminEmpty.classList.toggle("hidden", ids.length>0);
+  adminRows.innerHTML=ids.map(id=>{
+    const b=db[id];
+    const badge=b.estado==="pendiente"?'<span class="bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full text-xs font-bold">Pendiente</span>':'<span class="bg-red-100 text-red-600 px-2 py-0.5 rounded-full text-xs font-bold">Confirmado</span>';
+    return `<tr class="border-b last:border-0">
+      <td class="py-2.5 font-bold">${id}</td>
+      <td>${b.nombre} ${b.apellido}</td>
+      <td class="text-slate-500">${b.telefono}</td>
+      <td>${badge}</td>
+      <td class="py-2 whitespace-nowrap">
+        ${b.estado==="pendiente"?`<button onclick="setEstado('${id}','reservado')" class="text-xs bg-emerald-600 text-white px-2.5 py-1 rounded-lg font-bold mr-1">Confirmar</button>`:""}
+        <button onclick="liberar('${id}')" class="text-xs bg-slate-200 hover:bg-slate-300 px-2.5 py-1 rounded-lg font-bold">Liberar</button>
+      </td></tr>`;
+  }).join("");
+}
+function setEstado(id,e){ const db=loadDB(); if(db[id]){ db[id].estado=e; saveDB(db); renderAdmin(); } }
+function liberar(id){ if(confirm("¿Liberar el asiento "+id+"? La reserva se eliminará.")){ const db=loadDB(); delete db[id]; saveDB(db); renderAdmin(); } }
+
+function renderAll(){ renderMap(); }
+addEventListener("resize", renderMap);
+renderMap();
+</script>
+</body>
+</html>
